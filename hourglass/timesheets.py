@@ -51,6 +51,20 @@ def summarize(conn: sqlite3.Connection, timesheet: sqlite3.Row) -> dict:
     }
 
 
+def list_timesheets(conn: sqlite3.Connection, company_id: int, period: PayPeriod) -> list[dict]:
+    get_company(conn, company_id)
+    rows = conn.execute(
+        """
+        SELECT t.* FROM timesheets t
+        JOIN workers w ON w.id = t.worker_id
+        WHERE w.company_id = ? AND t.period_start = ?
+        ORDER BY w.name
+        """,
+        (company_id, period.start.isoformat()),
+    ).fetchall()
+    return [summarize(conn, row) for row in rows]
+
+
 def submit_timesheet(conn: sqlite3.Connection, timesheet_id: int) -> sqlite3.Row:
     timesheet = get_timesheet(conn, timesheet_id)
     if timesheet["status"] != "open":
