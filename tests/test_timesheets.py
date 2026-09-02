@@ -43,3 +43,8 @@ def test_cannot_approve_open_timesheet(conn, worker):
     with pytest.raises(timesheets.InvalidTransition):
         timesheets.approve_timesheet(conn, timesheet["id"], "dana@testdiner.example")
 
+
+def test_list_timesheets_for_company(conn, company, worker):
+    timesheets.get_or_create_timesheet(conn, worker, PERIOD)
+    listed = timesheets.list_timesheets(conn, company, PERIOD)
+    assert [row["worker_name"] for row in listed] == ["Sam Ortiz"]
