@@ -49,6 +49,8 @@ def run_export(
         for entry in entries_in_period(conn, row["worker_id"], period, tz):
             segments = split_by_local_day(from_iso(entry["clock_in"]), from_iso(entry["clock_out"]), tz)
             for work_date, minutes in segments:
+                if not (period.start <= work_date <= period.end):
+                    continue
                 minutes_by_line[(row["worker_id"], work_date)] += minutes
 
     cursor = conn.execute(
