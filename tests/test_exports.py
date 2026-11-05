@@ -50,6 +50,15 @@ def test_export_splits_overnight_shift_across_dates(conn, company, worker):
     assert lines(conn, run) == [("2026-11-03", 120), ("2026-11-04", 360)]
 
 
+def test_export_lines_stay_inside_pay_period(conn, company, worker):
+    entries.create_entry(conn, worker, local(2026, 11, 8, 22), local(2026, 11, 9, 6), "mobile", "a")
+    approve(conn, worker)
+
+    run = exports.run_export(conn, company, PERIOD)
+
+    assert lines(conn, run) == [("2026-11-08", 120)]
+
+
 def test_export_skips_unapproved_timesheets(conn, company, worker):
     entries.create_entry(conn, worker, local(2026, 11, 2, 9), local(2026, 11, 2, 17), "mobile", "a")
     timesheets.get_or_create_timesheet(conn, worker, PERIOD)
